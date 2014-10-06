@@ -16,7 +16,7 @@ Environment
 
 * File system: Ext4
 
-Since the entire working set is fitted into the RAM, the performance of readers will be much better than that of writers, because the entire DB files are cached in OS's page cache and no disk I/O is triggered.
+Since the entire working set is fitted into the RAM, the performance of reader will be much better than that of writer, because the entire DB files are cached in OS's page cache and no disk I/O is triggered.
 
 If you wonder about the evaluation results under Disk Greater than Memory (DGM) situation, please refer to [Performance Results](https://github.com/couchbaselabs/forestdb/wiki/Performance-Results) page.
 
