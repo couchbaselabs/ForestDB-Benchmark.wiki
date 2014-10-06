@@ -1,6 +1,6 @@
-ForestDB-Benchmark program records the benchmark status in the configured log files. A log file contains all messages that were displayed on the screen, and also keeps track of instant status for every 0.1 second. 
+ForestDB-Benchmark program records the benchmark status into a log file for each benchmark run. A log file contains all messages that were displayed on the screen, and also keeps track of instant status for every 0.1 second. 
 
-The following is an example of instant status records:
+The following is an example of instant status records in a log file:
 ```
 0.1 147586.69 147605.86 11956 2813
 0.2 142232.57 136893.34 24360 4106
