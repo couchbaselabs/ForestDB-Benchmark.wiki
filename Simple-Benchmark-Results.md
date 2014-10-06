@@ -16,7 +16,7 @@ Environment
 
 * File system: Ext4
 
-Since the entire working set is fitted into the RAM, the performance of reader threads will be much better than that of writer threads, because the entire DB files are cached in OS's page cache so that no disk I/O is triggered for read operation.
+Since the entire working set is fitted into the RAM, the performance of reader threads will be much better than that of writer threads. This is because the entire DB files are cached in OS's page cache so that no disk I/O is triggered during read operations.
 
 If you wonder about the evaluation results under Disk Greater than Memory (DGM) situation, please refer to [Performance Results](https://github.com/couchbaselabs/forestdb/wiki/Performance-Results) page.
 
@@ -25,9 +25,9 @@ Disks
 -----
 We used three different disks for the benchmark evaluations.
 
-* OS-installed HDD: Western Digital WD Blue 400 GB (*WD4000AAKS-00TMA0*)
+* OS-installed HDD: Western Digital Blue 400 GB (*WD4000AAKS-00TMA0*)
 
-	* Since OS and other programs are running and accessing the same disk concurrently, random I/O on this disk is extremely slow.
+	* Since the OS and other programs are running and accessing the same disk concurrently, random I/O on this disk is extremely slow.
 
 ```
 Timing cached reads:   29852 MB in  2.00 seconds = 14943.01 MB/sec
