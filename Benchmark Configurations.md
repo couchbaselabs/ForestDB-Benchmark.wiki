@@ -27,16 +27,16 @@ nfiles = 1
 nthreads = 8
 batchsize = 4096
 
-[key_length]
-distribution = normal
-median = 32
-standard_deviation = 2
-
 [threads]
 readers = 1
 writers = 1
 reader_ops = 0
 writer_ops = 0
+
+[key_length]
+distribution = normal
+median = 32
+standard_deviation = 2
 
 [prefix]
 level = 0
@@ -51,9 +51,8 @@ median = 512
 standard_deviation = 32
 
 [operation]
-#nbatches = 1500000
 duration = 60
-#nops = 4000000
+#nops = 1000000
 
 batch_distribution = zipfian
 batch_parameter1 = 0.0
@@ -63,12 +62,10 @@ batchsize_distribution = normal
 
 read_batchsize_median = 5
 read_batchsize_standard_deviation = 1
-read_query = id
 
 write_batchsize_median = 16
 write_batchsize_standard_deviation = 2
 
-#operation_distribution = uniform
 batch_range = 65536
 
 write_ratio_percent = 1000
@@ -76,6 +73,7 @@ write_type = sync
 
 [compaction]
 threshold = 50
+
 ```
 
 #### `[document]` 
@@ -112,7 +110,7 @@ This section defines DB module-specific configurations.
 * `filename`: The prefix of the path names of DB instances.
 
 * `nfiles`: The number of DB instances that will be concurrently accessed and modified. Suppose that there are *m* DB instances, *n* documents are evenly divided and inserted into each DB instance. As a result, each DB instance will accommodate *n/m* documents.
-	* LevelDB and RocksDB open at least 1,000 files simultaneously per instance, thus you need to enlarge the maximum file open limit as follows:
+	* LevelDB and RocksDB open up to 1,000 files simultaneously per instance, thus you need to enlarge the maximum file open limit as follows:
 	`ulimit -n [max_file_open_value]`
 	
 
@@ -206,4 +204,44 @@ This section specifies the range of document body (i.e., value) length. The deta
 
 	* `batch_distribution = uniform`: Operations will be performed uniform randomly over all documents.
 
+* `batchsize_distribution`: The distribution of read/write batch size.
+
+	* `batchsize_distribution = normal`: Each operation batch size will follow a standard normal distribution.
+
+		> `read_batchsize_median`: The median value of the read batch size.
+
+		> `read_betchsize_standard_deviation`: The standard deviation of the read batch size.
+
+		> `write_batchsize_median`: The median value of the write batch size.
+
+		> `write_betchsize_standard_deviation`: The standard deviation of the write batch size.
+
+	* `batchsize_distribution = uniform`: Each operation batch size will follow a standard normal distribution.
+
+		> `read_batchsize_lower_bound`: The lower boundary value of the read batch size.
+
+		> `read_batchsize_upper_bound`: The upper boundary value of the read batch size.
+
+		> `write_batchsize_lower_bound`: The lower boundary value of the write batch size.
+
+		> `write_batchsize_upper_bound`: The upper boundary value of the write batch size.
+
+* `batch_range`: The maximum distance between operations in a batch, on the key space.
+
+* `write_ratio_percent`: The ratio of write operations to the total number of operations, in the unit of percent. If this value is set to a value that larger than 0 and smaller than 100, both reader and writer threads wait for the others, to strictly maintain the given ratio, and their configured throughput will be ignored. If this value is set to larger than 100, the ratio will be unrestricted so that reader and writer threads will be performed at their configured throughput. 
+
+	> `write_ratio_percent = 0`: Only read operations will be performed.
+
+	> `write_ratio_percent = 100`: Only write operations will be performed. 
+
+	> `write_ratio_percent = 1000`: Unrestricted ratio (maximum capacity). 
+
+* `write_type`
+
+	> `write_type = sync`: DB modules will perform synchronous writes.
+
+	> `write_type = async`: DB modules will perform asynchronous writes.
+
 #### `[compaction]`
+
+* `threshold`: The compaction threshold in both ForestDB and Couchstore. If this value is set to zero, compaction will be disabled.
