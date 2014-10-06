@@ -194,7 +194,7 @@ This section specifies the range of document body (i.e., value) length. The deta
 
 * `batch_distribution`: The distribution of operations to be performed.
 
-	* `batch_distribution = zipfian`: Operations will follow zipfian (Zipf's) distribution.
+	* `batch_distribution = zipfian`: Operations will follow a [Zipfian (Zipf's) distribution](http://en.wikipedia.org/wiki/Zipf's_law).
 
 		> `batch_parameter1`: The locality parameter that characterizes the distribution. If we set this value to 0, the distribution will be exactly same to a uniform random. As the parameter gets larger, the locality of distribution becomes higher. If this value is larger than 2.0, the locality will be extremely high so that only a few documents will be mainly accessed.
 
