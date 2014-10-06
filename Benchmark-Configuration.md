@@ -78,13 +78,13 @@ write_type = sync
 threshold = 50
 ```
 
-#### `[document]` section
+#### `[document]` 
 * `ndocs`: The total number of documents (i.e., the working set size).
 
-#### `[log]` section
+#### `[log]` 
 * `filename`: The prefix of the path names of log files. The 32-bit Unix time value and `.txt` extension will be appended at the actual log file name (e.g. `ops_log_1412565169.txt`).
 
-#### `[db_file]` section
+#### `[db_file]` 
 This section contains DB module-specific configurations.
 
 * `cache_size_MB`: The size of buffer cache that each DB module manages by itself, in the unit of MiB. Note that Couchstore does not have its own cache so that this property will be ignored in `couch_bench`.
@@ -104,13 +104,18 @@ This section contains DB module-specific configurations.
 	* `wt_type = lsm-tree`: Use LSM-tree-based indexing.
 
 
-#### `[db_file]` section
+#### `[db_file]` 
 
-#### `[population]` section
+#### `[population]` 
 
-#### `[key_length]` section
+#### `[key_length]` 
 
-#### `[threads]` section
+#### `[threads]` 
 
-#### `[prefix]` section
+#### `[prefix]` 
 
+#### `[body_length]`
+
+#### `[operation]`
+
+#### `[compaction]`
