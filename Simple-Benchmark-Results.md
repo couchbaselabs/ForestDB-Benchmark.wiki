@@ -12,7 +12,7 @@ Environment
 
 * RAM: 32 GB (DDR3, 1600 MHz)
 
-* OS: Ubuntu 12.04 LTS (LInux version 3.8.0-29-generic)
+* OS: Ubuntu 12.04.5 LTS (Linux version 3.8.0-29-generic)
 
 * File system: Ext4
 
