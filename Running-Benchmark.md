@@ -39,13 +39,13 @@ After the DB is loaded, the benchmark starts to run. You can see the current sta
 where each number means:
 
 * [1]: The elapsed time.
-* [2]: The total running time of the benchmark.
+* [2]: The configured running time of the benchmark.
 * [3]: The average throughput (ops/sec).
 * [4]: The instant throughput for each 0.1 second (ops/sec).
 * [5]: The current size of the DB file (only for ForestDB and Couchstore).
 * [6]: The size of live data in the DB instance (only for ForestDB and Couchstore).
 
-You can force to quit the program using Ctrl+C, but the benchmark program will not exit immediately, but wait until the corresponding DB module terminates normally, to avoid data loss or corruption. If you still want to stop the benchmark program, press Ctrl+C again. A confirm message below will occur, and then type `y`. 
+You can force to quit the program using Ctrl+C. The benchmark program will not exit immediately, but wait for the normal termination of the corresponding DB module, to avoid data loss or corruption. If you still want to stop the benchmark program, press Ctrl+C again. A confirm message below will occur, then type `y`. 
 
 ```
 waiting for termination of DB module..
@@ -53,3 +53,17 @@ waiting for termination of DB module..
 Are you sure to terminate (y/N)? y
 Force benchmark program to terminate.. (data loss may occur)
 ```
+
+After the benchmark terminates, you can see the brief results as follows:
+```
+60.0 sec elapsed
+10448505 reads (174127.92 ops/sec)
+670315 writes (11171.03 ops/sec)
+total 11118820 operations (185298.95 ops/sec) performed
+[proc IO] 3950505984 bytes written (3.68 GB)
+total 3327479808 bytes (3.10 GB) written during benchmark
+average disk write throughput: 52.88 MB/s
+4.85 KB written per doc update (9.7x write amplification)
+```
+
+Note that the total amount of disk writes and the write amplification are displayed only on Linux platform, because it gathers the data from Proc file system. 
