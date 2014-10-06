@@ -84,7 +84,7 @@ threshold = 50
 #### `[log]` 
 * `filename`: The prefix of the path names of log files. The 32-bit Unix time value and `.txt` extension will be appended at the actual log file name (e.g. `ops_log_1412565169.txt`).
 
-#### `[db_file]` 
+#### `[db_config]` 
 This section contains DB module-specific configurations.
 
 * `cache_size_MB`: The size of buffer cache that each DB module manages by itself, in the unit of MiB. Note that Couchstore does not have its own cache so that this property will be ignored in `couch_bench`.
@@ -103,10 +103,20 @@ This section contains DB module-specific configurations.
 	* `wt_type = b-tree`: Use B+tree-based indexing.
 	* `wt_type = lsm-tree`: Use LSM-tree-based indexing.
 
-
 #### `[db_file]` 
 
+* `filename`: The prefix of the path names of DB instances.
+
+* `nfiles`: The number of DB instances that will be concurrently accessed and modified. Suppose that there are *m* DB instances, *n* documents are evenly divided and inserted into each DB instance. As a result, each DB instance will accommodate *n/m* documents.
+	* LevelDB and RocksDB open at least 1,000 files simultaneously per instance, thus you need to enlarge the maximum file open limit as follows:
+	`ulimit -n [max_file_open_value]`
+	
+
 #### `[population]` 
+
+* `nthreads`: The number of concurrent threads that populate each DB instance during the initial load. If this value is larger than the number of DB instances (i.e., `[db_file]:nfiles`), it is automatically re-adjusted to `nfiles`.
+
+* `batchsize`: The write batch size during the initial load.
 
 #### `[key_length]` 
 
