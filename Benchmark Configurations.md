@@ -66,8 +66,6 @@ read_batchsize_standard_deviation = 1
 write_batchsize_median = 16
 write_batchsize_standard_deviation = 2
 
-batch_range = 65536
-
 write_ratio_percent = 1000
 write_type = sync
 
@@ -76,13 +74,13 @@ threshold = 50
 
 ```
 
-#### `[document]` 
+#### `[document]`
 * `ndocs`: The total number of documents (i.e., the working set size).
 
-#### `[log]` 
+#### `[log]`
 * `filename`: The prefix of the path names of log files. The 32-bit Unix time value and `.txt` extension will be appended at the actual log file name (e.g. `ops_log_1412565169.txt`).
 
-#### `[db_config]` 
+#### `[db_config]`
 This section defines DB module-specific configurations.
 
 * `cache_size_MB`: The size of buffer cache that each DB module manages by itself, in the unit of MiB. Note that Couchstore does not have its own cache so that this property will be ignored in `couch_bench`.
@@ -105,22 +103,22 @@ This section defines DB module-specific configurations.
 
 	> `wt_type = lsm-tree`: Use LSM-tree-based indexing.
 
-#### `[db_file]` 
+#### `[db_file]`
 
 * `filename`: The prefix of the path names of DB instances.
 
 * `nfiles`: The number of DB instances that will be concurrently accessed and modified. Suppose that there are *m* DB instances, *n* documents are evenly divided and inserted into each DB instance. As a result, each DB instance will accommodate *n/m* documents.
 	* LevelDB and RocksDB open up to 1,000 files simultaneously per instance, thus you need to enlarge the maximum file open limit as follows:
 	`ulimit -n [max_file_open_value]`
-	
 
-#### `[population]` 
+
+#### `[population]`
 
 * `nthreads`: The number of concurrent threads that populate each DB instance during the initial load. If this value is larger than the number of DB instances (i.e., `[db_file]:nfiles`), it is automatically re-adjusted to `nfiles`.
 
 * `batchsize`: The write batch size during the initial load.
 
-#### `[threads]` 
+#### `[threads]`
 
 * `readers`: The number of reader threads for the benchmark.
 
@@ -139,7 +137,7 @@ This section defines DB module-specific configurations.
 	> `writer_ops= 1000`: Writer threads will be performed at the constant throughput of 1,000 ops/sec.
 
 
-#### `[key_length]` 
+#### `[key_length]`
 
 This section specifies the range of document key length.
 
@@ -150,7 +148,7 @@ This section specifies the range of document key length.
 		> `median`: Median (mean) value of key length.
 
 		> `standard_deviation`: Standard deviation of the key length distribution.
-	
+
 		For example, if `median=32` and `standard_deviation=2`, the average key length will be 32 bytes, and 68.2%, 95.4%, and 99.7% of key lengths will be ranged between 30--34, 28--36, and 26--38 bytes, respectively.
 
 	* `distribution = uniform`: The key length generation will follow a uniform distribution.
@@ -158,10 +156,10 @@ This section specifies the range of document key length.
 		> `lower_bound`: Lower boundary value of key length.
 
 		> `upper_bound`: Upper boundary value of key length.
-	
+
 		For example, if `lower_bound=28` and `upper_bound=34`, the key lengths will be uniformly distributed in the range of 28--34 bytes.
 
-#### `[prefix]` 
+#### `[prefix]`
 
 ForestDB-Benchmark supports a nested-prefix key generation, in order to make a group of key shares common prefix strings.
 
@@ -175,17 +173,17 @@ ForestDB-Benchmark supports a nested-prefix key generation, in order to make a g
 
 * `nprefixes`: The number of common prefixes for each level.
 
-* `distribution`: The distribution of prefix lengths for each level. Configuring this options is same as `[key_length]` section.
+* `distribution`: The distribution of prefix lengths for each level. Configuring this options is same as in `[key_length]` section.
 
 #### `[body_length]`
 
-This section specifies the range of document body (i.e., value) length. The details are same as `[key_length]` section.
+This section specifies the range of document body (i.e., value) length. The details are same as in `[key_length]` section.
 
 #### `[operation]`
 
-* `duration`: The total running time of the benchmark in the unit of second. 
+* `duration`: The total running time of the benchmark in the unit of second.
 
-* `nops`: The total number of operations to be performed during the benchmark. It can be used together with `duration`. 
+* `nops`: The total number of operations to be performed during the benchmark. It can be used together with `duration`.
 
 	> `duration = 60`: Run the benchmark for 60 seconds.
 
@@ -226,15 +224,13 @@ This section specifies the range of document body (i.e., value) length. The deta
 
 		> `write_batchsize_upper_bound`: The upper boundary value of the write batch size.
 
-* `batch_range`: The maximum distance between operations in a batch, on the key space.
-
-* `write_ratio_percent`: The ratio of write operations to the total number of operations, in the unit of percent. If this value is set to a value that larger than 0 and smaller than 100, both reader and writer threads wait for the others, to strictly maintain the given ratio, and their configured throughput will be ignored. If this value is set to larger than 100, the ratio will be unrestricted so that reader and writer threads will be performed at their configured throughput. 
+* `write_ratio_percent`: The ratio of write operations to the total number of operations, in the unit of percent. If this value is set to a value that larger than 0 and smaller than 100, both reader and writer threads wait for the others, to strictly maintain the given ratio, and their configured throughput will be ignored. If this value is set to larger than 100, the ratio will be unrestricted so that reader and writer threads will be performed at their configured throughput.
 
 	> `write_ratio_percent = 0`: Only read operations will be performed.
 
-	> `write_ratio_percent = 100`: Only write operations will be performed. 
+	> `write_ratio_percent = 100`: Only write operations will be performed.
 
-	> `write_ratio_percent = 1000`: Unrestricted ratio (maximum capacity). 
+	> `write_ratio_percent = 1000`: Unrestricted ratio (maximum capacity).
 
 * `write_type`
 
@@ -244,4 +240,4 @@ This section specifies the range of document body (i.e., value) length. The deta
 
 #### `[compaction]`
 
-* `threshold`: The compaction threshold in both ForestDB and Couchstore. If this value is set to zero, compaction will be disabled.
+* `threshold`: The compaction threshold used in both ForestDB and Couchstore. If this value is set to zero, compaction will be disabled.
