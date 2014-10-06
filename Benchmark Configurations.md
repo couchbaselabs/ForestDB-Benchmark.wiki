@@ -85,13 +85,15 @@ threshold = 50
 * `filename`: The prefix of the path names of log files. The 32-bit Unix time value and `.txt` extension will be appended at the actual log file name (e.g. `ops_log_1412565169.txt`).
 
 #### `[db_config]` 
-This section contains DB module-specific configurations.
+This section defines DB module-specific configurations.
 
 * `cache_size_MB`: The size of buffer cache that each DB module manages by itself, in the unit of MiB. Note that Couchstore does not have its own cache so that this property will be ignored in `couch_bench`.
 
 * `compaction_mode`: Select the compaction mode of ForestDB.
-	* `compaction_mode = auto`: ForestDB will enable auto-compaction daemon.
-	* `compaction_mode = manual`: The auto-compaction daemon in ForestDB is disabled, but the benchmark program will periodically invokes compaction.
+
+	> `compaction_mode = auto`: ForestDB will enable auto-compaction daemon.
+
+	> `compaction_mode = manual`: The auto-compaction daemon in ForestDB is disabled, but the benchmark program will periodically invokes compaction.
 
 * `wbs_init_MB`: The size of write buffer for LevelDB and RocksDB in the unit of MiB, during the initial bulk load.
 
@@ -100,8 +102,10 @@ This section contains DB module-specific configurations.
 * `fdb_wal`: The size of WAL in ForestDB, in the unit of the number of documents.
 
 * `wt_type`: The type of indexing scheme in WiredTiger. ***(experimental)***
-	* `wt_type = b-tree`: Use B+tree-based indexing.
-	* `wt_type = lsm-tree`: Use LSM-tree-based indexing.
+
+	> `wt_type = b-tree`: Use B+tree-based indexing.
+
+	> `wt_type = lsm-tree`: Use LSM-tree-based indexing.
 
 #### `[db_file]` 
 
@@ -118,14 +122,88 @@ This section contains DB module-specific configurations.
 
 * `batchsize`: The write batch size during the initial load.
 
+#### `[threads]` 
+
+* `readers`: The number of reader threads for the benchmark.
+
+* `writers`: The number of writer threads for the benchmark.
+
+* `reader_ops`: The throughput of reader threads in the unit of operations per second.
+
+	> `reader_ops = 0`: Reader threads will be performed at their maximum capacity.
+
+	> `reader_ops = 1000`: Reader threads will be performed at the constant throughput of 1,000 ops/sec.
+
+* `writer_ops`: The throughput of writer threads in the unit of operations per second.
+
+	> `writer_ops= 0`: Writer threads will be performed at their maximum capacity.
+
+	> `writer_ops= 1000`: Writer threads will be performed at the constant throughput of 1,000 ops/sec.
+
+
 #### `[key_length]` 
 
-#### `[threads]` 
+This section specifies the range of document key length.
+
+* `distribution`: The distribution of key length.
+
+	* `distribution = normal`: The key length generation will follow a standard normal distribution.
+
+		> `median`: Median (mean) value of key length.
+
+		> `standard_deviation`: Standard deviation of the key length distribution.
+	
+		For example, if `median=32` and `standard_deviation=2`, the average key length will be 32 bytes, and 68.2%, 95.4%, and 99.7% of key lengths will be ranged between 30--34, 28--36, and 26--38 bytes, respectively.
+
+	* `distribution = uniform`: The key length generation will follow a uniform distribution.
+
+		> `lower_bound`: Lower boundary value of key length.
+
+		> `upper_bound`: Upper boundary value of key length.
+	
+		For example, if `lower_bound=28` and `upper_bound=34`, the key lengths will be uniformly distributed in the range of 28--34 bytes.
 
 #### `[prefix]` 
 
+ForestDB-Benchmark supports a nested-prefix key generation, in order to make a group of key shares common prefix strings.
+
+* `level`: The nested level of prefixes.
+
+	> `level = 0`: There is no common prefix between keys (e.g. `a`, `b`, `c`, and `d`).
+
+	> `level = 1`: One level of common prefixes between keys (e.g. `aa`, `ab`, `ba`, and `bb`)
+
+	> `level = 2`: Two levels of common prefixes between keeys (e.g. `aaa`, `aab`, `aba`, `abb`, `baa`, `bab`, `bba`, and `bbb`)
+
+* `nprefixes`: The number of common prefixes for each level.
+
+* `distribution`: The distribution of prefix lengths for each level. Configuring this options is same as `[key_length]` section.
+
 #### `[body_length]`
 
+This section specifies the range of document body (i.e., value) length. The details are same as `[key_length]` section.
+
 #### `[operation]`
+
+* `duration`: The total running time of the benchmark in the unit of second. 
+
+* `nops`: The total number of operations to be performed during the benchmark. It can be used together with `duration`. 
+
+	> `duration = 60`: Run the benchmark for 60 seconds.
+
+	> `nops = 1000000`: Perform 1M operations.
+
+	> `duration = 60
+		nops = 1000000`: The benchmark terminates 1) after 60 seconds of running, or 2) after 1M operations are performed.
+
+* `batch_distribution`: The distribution of operations to be performed.
+
+	* `batch_distribution = zipfian`: Operations will follow zipfian (Zipf's) distribution.
+
+		> `batch_parameter1`: The locality parameter that characterizes the distribution. If we set this value to 0, the distribution will be exactly same to a uniform random. As the parameter gets larger, the locality of distribution becomes higher. If this value is larger than 2.0, the locality will be extremely high so that only a few documents will be mainly accessed.
+
+		> `batch_parameter2`: The size of a group. A group consists of several documents that share same locality.
+
+	* `batch_distribution = uniform`: Operations will be performed uniform randomly over all documents.
 
 #### `[compaction]`
