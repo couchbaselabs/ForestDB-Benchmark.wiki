@@ -11,3 +11,4 @@ Contents
 
 * [[Log File Format]]
 
+* [[Simple Benchmark Results]]
