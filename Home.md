@@ -8,7 +8,7 @@ Contents
 
 * [[Benchmark Configurations]]
 
-* Running benchmark
+* [[Running Benchmark]]
 
-* Log file structure
+* [[Log File Format]]
 
