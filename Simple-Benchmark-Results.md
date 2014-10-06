@@ -21,7 +21,7 @@ Since the entire working set is fitted into the RAM, the performance of readers 
 If you wonder about the evaluation results under Disk Greater than Memory (DGM) situation, please refer to [Performance Results](https://github.com/couchbaselabs/forestdb/wiki/Performance-Results) page.
 
 
-Disks Used
+Disks 
 -----
 We used three different disks for the benchmark evaluations.
 
