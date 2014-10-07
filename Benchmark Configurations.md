@@ -165,11 +165,11 @@ ForestDB-Benchmark supports a nested-prefix key generation, in order to make a g
 
 * `level`: The nested level of prefixes.
 
-	> `level = 0`: There is no common prefix between keys (e.g. `a`, `b`, `c`, and `d`).
+	> `level = 0`: There is no common prefix between keys (e.g. `aaa`, `bbb`, `ccc`, and `ddd`).
 
-	> `level = 1`: One level of common prefixes between keys (e.g. `aa`, `ab`, `ba`, and `bb`)
+	> `level = 1`: One level of common prefixes between keys (e.g. `aaa`, `aab`, `bba`, and `bbb`)
 
-	> `level = 2`: Two levels of common prefixes between keeys (e.g. `aaa`, `aab`, `aba`, `abb`, `baa`, `bab`, `bba`, and `bbb`)
+	> `level = 2`: Two levels of common prefixes between keys (e.g. `aaa`, `aab`, `aba`, `abb`, `baa`, `bab`, `bba`, and `bbb`)
 
 * `nprefixes`: The number of common prefixes for each level.
 
@@ -189,8 +189,8 @@ This section specifies the range of document body (i.e., value) length. The deta
 
 	> `nops = 1000000`: Perform 1M operations.
 
-	> `duration = 60
-		nops = 1000000`: The benchmark terminates 1) after 60 seconds of running, or 2) after 1M operations are performed.
+	> `duration = 60`  
+          `nops = 1000000`: The benchmark terminates 1) after 60 seconds of running, or 2) after 1M operations are performed.
 
 * `batch_distribution`: The distribution of operations to be performed.
 
