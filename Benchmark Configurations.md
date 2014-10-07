@@ -132,9 +132,9 @@ This section defines DB module-specific configurations.
 
 * `writer_ops`: The throughput of writer threads in the unit of operations per second.
 
-	> `writer_ops= 0`: Writer threads will be performed at their maximum capacity.
+	> `writer_ops = 0`: Writer threads will be performed at their maximum capacity.
 
-	> `writer_ops= 1000`: Writer threads will be performed at the constant throughput of 1,000 ops/sec.
+	> `writer_ops = 1000`: Writer threads will be performed at the constant throughput of 1,000 ops/sec.
 
 
 #### `[key_length]`
