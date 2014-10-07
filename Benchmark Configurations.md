@@ -163,7 +163,7 @@ This section specifies the range of document key length.
 
 ForestDB-Benchmark supports a nested-prefix key generation, in order to make a group of key shares common prefix strings.
 
-* `level`: The nested level of prefixes.
+* `level`: The depth of nested prefixes.
 
 	> `level = 0`: There is no common prefix between keys (e.g. `aaa`, `bbb`, `ccc`, and `ddd`).
 
