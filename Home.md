@@ -11,4 +11,4 @@ Contents
 
 * [[Log File Format]]
 
-* [[Simple Benchmark Results]]
+* [[Simple Benchmark Results]] (last updated Oct 8, 2014)
