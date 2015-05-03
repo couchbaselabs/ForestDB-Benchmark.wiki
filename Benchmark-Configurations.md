@@ -16,8 +16,11 @@ cache_size_MB = 2048
 compaction_mode = auto
 wbs_init_MB = 256
 wbs_bench_MB = 4
+bloom_bits_per_key = 0
+compaction_style = level
 fdb_wal = 4096
 wt_type = b-tree
+compression = false
 
 [db_file]
 filename = data/dummy
@@ -29,6 +32,7 @@ batchsize = 4096
 
 [threads]
 readers = 1
+iterators = 0
 writers = 1
 reader_ops = 0
 writer_ops = 0
@@ -49,8 +53,10 @@ upper_bound = 12
 distribution = normal
 median = 512
 standard_deviation = 32
+compressibility = 100
 
 [operation]
+warmingup = 0
 duration = 60
 #nops = 1000000
 
@@ -63,6 +69,9 @@ batchsize_distribution = normal
 read_batchsize_median = 5
 read_batchsize_standard_deviation = 1
 
+iterate_batchsize_median = 1000
+iterate_batchsize_standard_deviation = 100
+
 write_batchsize_median = 16
 write_batchsize_standard_deviation = 2
 
@@ -71,6 +80,11 @@ write_type = sync
 
 [compaction]
 threshold = 50
+period = 15
+
+[latency_monitor]
+rate = 100
+max_samples = 1000000
 
 ```
 
@@ -85,30 +99,40 @@ This section defines DB module-specific configurations.
 
 * `cache_size_MB`: The size of buffer cache that each DB module manages by itself, in the unit of MiB. Note that Couchstore does not have its own cache so that this property will be ignored in `couch_bench`.
 
-* `compaction_mode`: Select the compaction mode of ForestDB.
+* `compaction_mode`: The compaction mode of ForestDB.
 
 	> `compaction_mode = auto`: ForestDB will enable auto-compaction daemon.
 
-	> `compaction_mode = manual`: The auto-compaction daemon in ForestDB is disabled, but the benchmark program will periodically invokes compaction.
+	> `compaction_mode = manual`: The auto-compaction daemon in ForestDB is disabled, but the benchmark program will periodically invoke compaction.
 
 * `wbs_init_MB`: The size of write buffer for LevelDB and RocksDB in the unit of MiB, during the initial bulk load.
 
 * `wbs_bench_MB`: The size of write buffer for LevelDB and RocksDB in the unit of MiB, during the benchmark.
 
+* `bloom_bits_per_key`: The average bits per key for bloom filters in LevelDB and RocksDB. Bloom filters are disabled if this value is set to zero.
+
+* `compaction_style`: The compaction style of RocksDB.
+
+	> `compaction_style = level`: Level-style compaction (default).
+
+	> `compaction_style = universal`: Universal-style compaction.
+
 * `fdb_wal`: The size of WAL in ForestDB, in the unit of the number of documents.
 
-* `wt_type`: The type of indexing scheme in WiredTiger. ***(experimental)***
+* `wt_type`: The type of indexing scheme in WiredTiger.
 
 	> `wt_type = b-tree`: Use B+tree-based indexing.
 
 	> `wt_type = lsm-tree`: Use LSM-tree-based indexing.
+
+* `compression`: Enable/disable document compression using Snappy.
 
 #### `[db_file]`
 
 * `filename`: The prefix of the path names of DB instances.
 
 * `nfiles`: The number of DB instances that will be concurrently accessed and modified. Suppose that there are *m* DB instances, *n* documents are evenly divided and inserted into each DB instance. As a result, each DB instance will accommodate *n/m* documents.
-	* LevelDB and RocksDB open up to 1,000 files simultaneously per instance, thus you need to enlarge the maximum file open limit as follows:
+	* LevelDB and RocksDB open up to 1,000 files simultaneously per instance, thus the maximum file open limit needs to be enlarged as follows:
 	`ulimit -n [max_file_open_value]`
 
 
@@ -122,9 +146,11 @@ This section defines DB module-specific configurations.
 
 * `readers`: The number of reader threads for the benchmark.
 
+* `iterators`: The number of iterator (range scan) threads for the benchmark.
+
 * `writers`: The number of writer threads for the benchmark.
 
-* `reader_ops`: The throughput of reader threads in the unit of operations per second.
+* `reader_ops`: The throughput of reader (including iterator) threads in the unit of operations per second.
 
 	> `reader_ops = 0`: Reader threads will be performed at their maximum capacity.
 
@@ -179,7 +205,11 @@ ForestDB-Benchmark supports a nested-prefix key generation, in order to make a g
 
 This section specifies the range of document body (i.e., value) length. The details are same as in `[key_length]` section.
 
+* `compressibility`: The proportion of the length of compressible strings to the entire document body size. If this value is set to 100, the entire contents of the document body is made up with compressible data. By contrast, document body will not be compressible if this value is set to zero.
+
 #### `[operation]`
+
+* `warmingup`: The duration of warming-up phase in the unit of second. The benchmark status during the warming-up phase will not be reflected to the benchmark results.
 
 * `duration`: The total running time of the benchmark in the unit of second.
 
@@ -210,6 +240,10 @@ This section specifies the range of document body (i.e., value) length. The deta
 
 		> `read_betchsize_standard_deviation`: The standard deviation of the read batch size.
 
+		> `iterate_batchsize_median`: The median value of the range scan batch size.
+
+		> `iterate_batchsize_standard_deviation`: The standard deviation of the range scan batch size.
+
 		> `write_batchsize_median`: The median value of the write batch size.
 
 		> `write_betchsize_standard_deviation`: The standard deviation of the write batch size.
@@ -219,6 +253,10 @@ This section specifies the range of document body (i.e., value) length. The deta
 		> `read_batchsize_lower_bound`: The lower boundary value of the read batch size.
 
 		> `read_batchsize_upper_bound`: The upper boundary value of the read batch size.
+
+		> `iterate_batchsize_lower_bound`: The lower boundary value of the range scan batch size.
+
+		> `iterate_batchsize_upper_bound`: The upper boundary value of the range scan batch size.
 
 		> `write_batchsize_lower_bound`: The lower boundary value of the write batch size.
 
@@ -241,3 +279,11 @@ This section specifies the range of document body (i.e., value) length. The deta
 #### `[compaction]`
 
 * `threshold`: The compaction threshold used in both ForestDB and Couchstore. If this value is set to zero, compaction will be disabled.
+
+* `period`: The period that compaction will be triggered. This option is used for both ForestDB (compaction) and WiredTiger (checkpoint).
+
+#### `[latency_monitor]`
+
+* `rate`: The sampling rate for latency monitoring, in the unit of Hertz.
+
+* `max_samples`: The maximum number of samples reside in memory. If the number of samples exceeds the limit, old samples are automatically removed in a circular manner.
